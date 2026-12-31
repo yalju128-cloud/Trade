@@ -1,0 +1,138 @@
+
+-- FROST MM2 VALUE CALCULATOR
+-- LocalScript | Visual prototype
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local GODLIES = {
+    ["Chroma Darkbringer"] = 100,
+    ["Harvester"] = 150,
+    ["Icepiercer"] = 130,
+    ["Bat"] = 80,
+    ["Evergreen"] = 90,
+    ["Candleflame"] = 60,
+    ["Sakura"] = 75,
+    ["Watergun"] = 50,
+    ["Turkey"] = 45,
+    ["Gingerbread"] = 25,
+}
+
+local selected = {}
+local theirOffer = {}
+
+local function total(list)
+    local sum = 0
+    for _, item in ipairs(list) do
+        sum += GODLIES[item] or 0
+    end
+    return sum
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "FrostValue"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 9999
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(310, 270)
+main.Position = UDim2.new(.5, -155, .5, -135)
+main.BackgroundColor3 = Color3.fromRGB(16, 10, 27)
+main.Visible = false
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
+
+local outline = Instance.new("UIStroke", main)
+outline.Color = Color3.fromRGB(160, 50, 255)
+outline.Thickness = 2
+
+local function makeLabel(text, y, color)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -20, 0, 25)
+    l.Position = UDim2.fromOffset(10, y)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = color or Color3.new(1,1,1)
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = 13
+    l.Parent = main
+    return l
+end
+
+makeLabel("❄ FROST MM2 VALUE CALCULATOR", 10,
+    Color3.fromRGB(210,140,255))
+
+local offerLabel = makeLabel("YOUR OFFER: 0", 48)
+local theirLabel = makeLabel("THEIR OFFER: 0", 75)
+local result = makeLabel("ADD ITEMS TO START", 105,
+    Color3.fromRGB(100,220,255))
+
+local function update()
+    offerLabel.Text = "YOUR OFFER: " .. total(selected)
+    theirLabel.Text = "THEIR OFFER: " .. total(theirOffer)
+
+    local diff = total(selected) - total(theirOffer)
+
+    if diff > 0 then
+        result.Text = "YOU WIN +" .. diff
+    elseif diff < 0 then
+        result.Text = "YOU LOSE " .. diff
+    else
+        result.Text = "FAIR TRADE"
+    end
+end
+
+local function addButton(text, y, callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -24, 0, 30)
+    b.Position = UDim2.fromOffset(12, y)
+    b.BackgroundColor3 = Color3.fromRGB(65, 25, 100)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Text = text
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.Parent = main
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    b.MouseButton1Click:Connect(callback)
+    return b
+end
+
+addButton("ADD YOUR GODLY", 145, function()
+    table.insert(selected, "Harvester")
+    update()
+end)
+
+addButton("ADD THEIR GODLY", 181, function()
+    table.insert(theirOffer, "Harvester")
+    update()
+end)
+
+addButton("RESET OFFERS", 217, function()
+    table.clear(selected)
+    table.clear(theirOffer)
+    update()
+end)
+
+local warning = Instance.new("TextLabel")
+warning.Size = UDim2.fromOffset(290, 100)
+warning.Position = UDim2.new(.5, -145, .5, -50)
+warning.BackgroundColor3 = Color3.fromRGB(35, 5, 12)
+warning.Text = "⚠ NO GODLIES DETECTED"
+warning.TextColor3 = Color3.fromRGB(255, 65, 75)
+warning.Font = Enum.Font.GothamBlack
+warning.TextSize = 17
+warning.Visible = true
+warning.Parent = gui
+Instance.new("UICorner", warning).CornerRadius = UDim.new(0, 12)
+
+task.delay(2, function()
+    warning.Visible = false
+    main.Visible = true
+end)
+
+print("FROST VALUE CALCULATOR LOADED")
